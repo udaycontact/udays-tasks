@@ -132,6 +132,25 @@ header .spacer{flex:1}
   .habit .hname{width:110px}.dayhead{margin-left:122px}
   .habit .days{gap:4px}.dayhead{gap:4px}
 }
+.focus{position:fixed;inset:0;z-index:45;background:#1d2333;color:#eef;font-family:"Segoe UI",system-ui,sans-serif;user-select:none}
+.focus .fb{position:absolute;inset:0}
+.focus .w{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2.5vh;padding:4vh 5vw;border-left:10px solid var(--c,#55607a)}
+.focus .w.over{background:#4a1f24}
+.focus .t{font-family:"Ink Free","Segoe Print",cursive;font-size:clamp(18px,min(6vw,7vh),56px);max-width:90vw;line-height:1.2}
+.focus .top{display:flex;align-items:baseline;gap:2vw;justify-content:center}
+.focus .big{font-size:clamp(40px,min(20vw,30vh),300px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;cursor:pointer}
+.focus .over .big{color:#ff8a80}
+.focus .lbl{font-size:clamp(12px,min(3vw,4vh),30px);color:#aab;text-transform:uppercase;letter-spacing:2px}
+.focus .over .lbl{color:#ff8a80}
+.focus .sub{font-size:clamp(13px,min(3vw,3.6vh),28px);color:#aab}
+.focus .b{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:1vh}
+.focus button{border:none;border-radius:10px;padding:.6em 1.1em;font-size:clamp(15px,min(2.6vw,3.4vh),26px);background:#2f3850;color:#fff;cursor:pointer}
+.focus button:hover{background:#3d4866}.focus button.ok{background:#2e9d6a}.focus button.warn{background:#c0392b}
+.focus .li{display:flex;align-items:center;gap:14px;font-size:clamp(16px,min(3.4vw,4vh),30px);width:min(700px,90vw);text-align:left}
+.focus .li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus .li button{padding:.3em .9em}
+.focus .fx{position:absolute;top:14px;right:14px;background:#ffffff14;font-size:20px;padding:6px 12px}
+.focus .fx.fs{right:70px}
 @keyframes flash{50%{background:#ffd6d6}}
 .task.overdue{animation:flash 1.2s infinite}
 </style>
@@ -144,6 +163,7 @@ header .spacer{flex:1}
     <span class="spacer"></span>
     <span class="today-total" id="todayTotal">⏱ Today 0m</span>
     <button class="hbtn" id="modeBtn" title="Running timer shows time left to end time, or time spent"></button>
+    <button class="hbtn primary" id="focusBtn" title="Full-screen timer view">⛶ Focus</button>
     <button class="hbtn primary" id="floatBtn" title="Open a small always-on-top window">🪟 Float</button>
     <button class="hbtn" id="menuBtn">☰ More</button>
   </header>
@@ -162,6 +182,11 @@ header .spacer{flex:1}
     <div class="row summary" id="summary"></div>
   </div>
   <div class="hint">Enter = add · Ctrl+Enter = add &amp; start timer · double-click a task to edit · everything saves automatically</div>
+</div>
+<div id="focus" class="focus" hidden>
+  <div id="focusBody" class="fb"></div>
+  <button class="fx" id="focusClose" title="Close focus view">✕</button>
+  <button class="fx fs" id="focusFs" title="Full screen">⛶</button>
 </div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
@@ -581,41 +606,55 @@ $("#floatBtn").onclick = async () => {
     alert("The always-on-top floater needs Chrome or Microsoft Edge (version 116 or newer). Please open this file in Chrome or Edge.");
   }
 };
-let floatSig = "";
-function renderFloater() {
-  if (!pip) return; floatSig = "";
-  updateFloater(true);
-}
+/* one renderer for both the floating window and full-screen Focus mode */
+const pipView = { sig: "" }, focusView = { sig: "", open: false };
+function renderFloater() { pipView.sig = ""; focusView.sig = ""; updateFloater(true); }
 function updateFloater(force) {
-  if (!pip) return;
-  const d = pip.document, t = S.active && task(S.active.taskId);
+  if (pip) { pipView.doc = pip.document; pipView.root = pip.document.body; renderView(pipView, force, 4); }
+  if (focusView.open) { focusView.doc = document; focusView.root = document.getElementById("focusBody"); renderView(focusView, force, 8); }
+}
+function renderView(V, force, listMax) {
+  const d = V.doc, R = V.root, t = S.active && task(S.active.taskId);
   const over = t && t.endAt && Date.now() >= t.endAt;
-  const sig = timerMode + (t ? t.id + t.text + t.endAt + over : "none" + S.tasks.filter(x => !x.done).map(x => x.id + x.text).join()) + S.categories.map(c => c.color).join();
-  if (!force && sig === floatSig) { if (t) { const v = timerView(t); const b = d.getElementById("big"), s = d.getElementById("sub"), l = d.getElementById("lbl");
-      if (b) b.textContent = v.text; if (l) l.textContent = v.label; if (s) s.textContent = subText(t); } return; }
-  floatSig = sig; d.body.innerHTML = "";
+  const sig = timerMode + (t ? t.id + t.text + t.endAt + over : "none" + S.tasks.filter(x => !x.done).map(x => x.id + x.text).join()) + S.categories.map(c => c.color).join() + curCat;
+  if (!force && sig === V.sig) { if (t) { const v = timerView(t); const q = c => R.querySelector(c);
+      if (q(".big")) q(".big").textContent = v.text; if (q(".lbl")) q(".lbl").textContent = v.label; if (q(".sub")) q(".sub").textContent = subText(t); } return; }
+  V.sig = sig; R.innerHTML = "";
   const mk = (tag, cls, text, on) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (on) e.onclick = on; return e; };
   const w = mk("div", "w" + (over ? " over" : ""));
   if (t) {
     w.style.setProperty("--c", cat(t.cat).color);
     const v = timerView(t);
-    const big = mk("div", "big", v.text, toggleTimerMode); big.id = "big"; big.title = "Click to switch: time left / time spent"; big.style.cursor = "pointer";
-    const lbl = mk("span", "lbl", v.label); lbl.id = "lbl";
-    const top = mk("div", "top"); top.append(big, lbl);
-    const sub = mk("div", "sub", subText(t)); sub.id = "sub";
+    const big = mk("div", "big", v.text, toggleTimerMode); big.title = "Tap to switch: time left / time spent"; big.style.cursor = "pointer";
+    const top = mk("div", "top"); top.append(big, mk("span", "lbl", v.label));
     const b = mk("div", "b");
     b.append(mk("button", "", "❚❚ Pause", pause), mk("button", "ok", "✓ Done", () => { closeAlarm(); toggleDone(t.id); }));
     if (t.endAt) b.append(mk("button", over ? "warn" : "", "+5", () => extend(t.id, 5)), mk("button", over ? "warn" : "", "+15", () => extend(t.id, 15)),
       mk("button", "", timerMode === "left" ? "⇄ Spent" : "⇄ Left", toggleTimerMode));
     else b.append(mk("button", "", "⏰ +25m end", () => setEnd(t.id, Date.now() + 25 * 60000)));
-    w.append(mk("div", "t", (over ? "⏰ " : "● ") + t.text), top, sub, b);
+    w.append(mk("div", "t", (over ? "⏰ " : "● ") + t.text), top, mk("div", "sub", subText(t)), b);
   } else {
-    const open = S.tasks.filter(x => !x.done && (curCat === "all" || x.cat === curCat)).slice(0, 4);
-    w.append(mk("div", "sub", open.length ? "Nothing running — start one:" : "Nothing running. Add a task in the main window."));
-    open.forEach(x => { const li = mk("div", "li"); const dot = mk("i"); dot.style.cssText = "width:8px;height:8px;border-radius:50%;background:" + cat(x.cat).color;
+    const open = S.tasks.filter(x => !x.done && (curCat === "all" || x.cat === curCat)).slice(0, listMax);
+    w.append(mk("div", "sub", open.length ? "Nothing running — start one:" : "Nothing running. Add a task first."));
+    open.forEach(x => { const li = mk("div", "li"); const dot = mk("i"); dot.style.cssText = "width:.6em;height:.6em;border-radius:50%;flex:none;background:" + cat(x.cat).color;
       li.append(dot, mk("span", "", x.text), mk("button", "ok", "▶", () => start(x.id))); w.append(li); });
   }
-  d.body.append(w);
+  R.append(w);
+}
+
+/* Focus mode: full screen, keeps the screen awake */
+let wakeLock = null;
+async function keepAwake() { try { if ("wakeLock" in navigator && focusView.open && document.visibilityState === "visible") wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", keepAwake);
+function openFocus() {
+  focusView.open = true; document.getElementById("focus").hidden = false; document.body.style.overflow = "hidden";
+  try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el).catch(() => {}); } catch (e) {}
+  keepAwake(); renderFloater();
+}
+function closeFocus() {
+  focusView.open = false; document.getElementById("focus").hidden = true; document.body.style.overflow = "";
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null;
 }
 function subText(t) {
   if (!t.endAt) return cat(t.cat).name + " · no end time";
@@ -704,6 +743,10 @@ function renderSaveStatus() {
 window.addEventListener("beforeunload", () => { pauseNothing(); try { localStorage.setItem(LSKEY, JSON.stringify(S)); } catch (e) {} });
 function pauseNothing() {} // timers keep running across restarts by design (start time is stored)
 
+$("#focusBtn").onclick = openFocus;
+$("#focusClose").onclick = closeFocus;
+$("#focusFs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && focusView.open && !document.fullscreenElement) closeFocus(); });
 if (!("documentPictureInPicture" in window)) $("#floatBtn").style.display = "none";
 if (location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 (async function init() {
