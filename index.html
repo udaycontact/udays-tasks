@@ -161,6 +161,36 @@ body.locked .gate{display:grid;place-items:center;position:fixed;inset:0;z-index
 .glogo{display:flex;gap:6px;justify-content:center}.glogo i{width:22px;height:14px;border-radius:4px 4px 0 0}
 .gmsg{color:var(--muted);font-size:14px;min-height:20px;margin:10px 0 16px}
 .gbtn{background:#1f2a44;color:#fff;border:none;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:600}
+.modal.hmodal{width:min(980px,96vw);padding:16px 20px}
+.hhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.hhead h2{margin:0}
+.hwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+.hnav{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hnav b{font-family:var(--title);font-size:18px;min-width:170px;text-align:center}
+.hnav button:disabled{opacity:.3;cursor:default}
+.hfilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.hfilt .chip{font-size:12px;padding:3px 10px;border-width:2px}
+.hfilt .chip.on{background:#1f2a44;color:#fff;border-color:#1f2a44!important}
+.hgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hwk{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
+.hcell{aspect-ratio:1/1;border:1px solid #0001;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px;font-size:14px;color:var(--ink)}
+.hcell:hover:not(:disabled){box-shadow:0 0 0 2px #1f2a4433}
+.hcell.blank{background:transparent;border:none}
+.hcell.future{background:#f1eee6;color:#bbb;cursor:not-allowed}
+.hcell.today .hnum{background:#1f2a44;color:#fff;border-radius:10px;padding:0 7px}
+.hcell.sel{box-shadow:0 0 0 2px #c0392b}
+.hcell.full{background:#e6f5ec}
+.hdots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:90%}.hdots i{width:7px;height:7px;border-radius:50%}
+.hhint{font-size:12px;color:var(--muted);margin-top:8px}
+.hright h3{font-family:var(--title);margin:4px 0 10px;font-size:18px}
+.hlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.hrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #0001}
+.hcheck{width:34px;height:34px;border-radius:50%;border:3px solid;background:#fff;color:#fff;font-size:18px;font-weight:700;flex:none;padding:0}
+.hinfo{flex:1;min-width:0}
+.hrename{border:none!important;background:transparent;font-family:var(--hand);font-size:19px;width:100%;padding:0!important;color:var(--ink)}
+.hrename:focus{background:#fff9c4;outline:none}
+.hstat{font-size:11.5px;color:var(--muted)}
+.hrow input[type=color]{width:28px;height:28px;border:none;padding:0;background:none}
+.hdel2{border:none;background:none;opacity:.45;font-size:15px}.hdel2:hover{opacity:1}
+.hadd{display:flex;gap:8px;margin-top:12px}.hnew{flex:1;font-size:14px;padding:7px 9px;border:1px solid #0003;border-radius:6px}
+@media (max-width:760px){.hwrap{grid-template-columns:1fr}.modal.hmodal{padding:12px}.hlist{max-height:none}.hcell{font-size:13px;border-radius:6px}}
 @keyframes flash{50%{background:#ffd6d6}}
 .task.overdue{animation:flash 1.2s infinite}
 </style>
@@ -184,6 +214,7 @@ body.locked .gate{display:grid;place-items:center;position:fixed;inset:0;z-index
     <button class="hbtn" id="modeBtn" title="Running timer shows time left to end time, or time spent"></button>
     <button class="hbtn primary" id="focusBtn" title="Full-screen timer view">⛶ Focus</button>
     <button class="hbtn primary" id="floatBtn" title="Open a small always-on-top window">🪟 Float</button>
+    <button class="hbtn" id="habitsBtn" title="Habit calendar">📅 Habits</button>
     <button class="hbtn" id="menuBtn">☰ More</button>
   </header>
   <div class="save-status" id="syncLine"></div>
@@ -194,7 +225,7 @@ body.locked .gate{display:grid;place-items:center;position:fixed;inset:0;z-index
     <div class="holes"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="addRow" class="row add"></div>
     <div id="list"></div>
-    <div class="row section-label">Habits <button class="chip" id="addHabit" style="margin-left:8px">+ habit</button></div>
+    <div class="row section-label">Habits <button class="chip" id="addHabit" style="margin-left:8px">📅 Open habit calendar</button></div>
     <div class="dayhead" id="dayhead"></div>
     <div id="habits"></div>
     <div class="row section-label">Time today <button class="chip" id="weekBtn" style="margin-left:8px">this week →</button></div>
@@ -414,16 +445,109 @@ function renderHabits() {
   $("#dayhead").innerHTML = ""; days.forEach(d => $("#dayhead").append(el("span", { text: d.toLocaleDateString("en-IN", { weekday: "narrow" }) + d.getDate() })));
   $("#dayhead").style.display = S.habits.length ? "flex" : "none";
   const box = $("#habits"); box.innerHTML = "";
-  if (!S.habits.length) box.append(el("div", { cls: "row" }, el("span", { cls: "empty", text: "Add a daily habit — meditate, walk, read…" })));
+  if (!S.habits.length) box.append(el("div", { cls: "row" }, el("span", { cls: "empty", text: "No habits yet — open the habit calendar to add one." })));
   S.habits.forEach(h => {
-    const s = streak(h);
-    box.append(el("div", { cls: "row habit" },
+    const s = streak(h), col = h.color || "#7a5bd1";
+    box.append(el("div", { cls: "row habit", style: "cursor:pointer", title: "Open habit calendar", onclick: () => openHabits(tk) },
       el("span", { cls: "hname", text: h.name, title: h.name }),
-      el("span", { cls: "days" }, days.map(d => { const k = dayKey(d); return el("button", { cls: "hd" + (h.days[k] ? " on" : "") + (k === tk ? " today" : ""), title: d.toDateString(),
-        text: h.days[k] ? "✓" : "", onclick: () => { if (h.days[k]) delete h.days[k]; else h.days[k] = true; save(); renderHabits(); } }); })),
-      el("span", { cls: "streak", text: s ? "🔥 " + s + " day" + (s > 1 ? "s" : "") : "" }),
-      el("button", { cls: "hdel", text: "×", title: "Remove habit", onclick: () => { if (confirm("Remove habit \"" + h.name + "\"?")) { S.habits = S.habits.filter(x => x !== h); save(); renderHabits(); } } })));
+      el("span", { cls: "days" }, days.map(d => { const k = dayKey(d);
+        return el("span", { cls: "hd" + (h.days[k] ? " on" : "") + (k === tk ? " today" : ""), style: "border-color:" + col + ";color:" + col + (h.days[k] ? ";background:" + col + ";color:#fff" : ""), text: h.days[k] ? "✓" : "" }); })),
+      el("span", { cls: "streak", style: "color:" + col, text: s ? "🔥 " + s + " day" + (s > 1 ? "s" : "") : "" })));
   });
+  if (hv.open) drawHabits();
+}
+
+/* ================= habit calendar (the one place to update habits) ================= */
+const HCOLORS = ["#7a5bd1", "#2e9d6a", "#3b7dd8", "#e0962c", "#d9534f", "#00897b", "#c2185b", "#5d4037"];
+const hv = { open: false, month: null, date: null, filter: "all" };
+const todayKey = () => dayKey(Date.now());
+function bestStreak(h) {
+  const ks = Object.keys(h.days).filter(k => h.days[k]).sort(); let best = 0, run = 0, prev = null;
+  ks.forEach(k => { const d = new Date(k + "T12:00:00"); run = prev && (d - prev) / 864e5 === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  return best;
+}
+function toggleHabit(h, k) {
+  if (k > todayKey()) return;                       // future dates are locked
+  if (h.days[k]) delete h.days[k]; else h.days[k] = true;
+  save(); renderHabits();
+}
+function openHabits(k) {
+  hv.open = true; hv.date = k || todayKey();
+  const d = new Date(hv.date + "T12:00:00"); hv.month = new Date(d.getFullYear(), d.getMonth(), 1);
+  const m = modal("habitsModal", "hmodal", el("div", { id: "hvBody" }));
+  m.addEventListener("mousedown", e => { if (e.target === m) hv.open = false; });
+  drawHabits();
+}
+function closeHabits() { hv.open = false; const m = document.getElementById("habitsModal"); if (m) m.remove(); }
+function drawHabits() {
+  const body = document.getElementById("hvBody"); if (!body) { hv.open = false; return; }
+  if (hv.filter !== "all" && !S.habits.find(h => h.id === hv.filter)) hv.filter = "all";
+  const tk = todayKey(), y = hv.month.getFullYear(), mo = hv.month.getMonth();
+  const first = new Date(y, mo, 1), daysIn = new Date(y, mo + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;            // Monday first
+  const isCurMonth = y === new Date().getFullYear() && mo === new Date().getMonth();
+  const shown = hv.filter === "all" ? S.habits : S.habits.filter(h => h.id === hv.filter);
+  body.innerHTML = "";
+
+  // calendar
+  const grid = el("div", { cls: "hgrid" }, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(w => el("div", { cls: "hwk", text: w })));
+  for (let i = 0; i < lead; i++) grid.append(el("div", { cls: "hcell blank" }));
+  for (let dnum = 1; dnum <= daysIn; dnum++) {
+    const k = y + "-" + pad(mo + 1) + "-" + pad(dnum), future = k > tk;
+    const done = shown.filter(h => h.days[k]);
+    const all = shown.length && done.length === shown.length;
+    const cell = el("button", { cls: "hcell" + (future ? " future" : "") + (k === tk ? " today" : "") + (k === hv.date ? " sel" : "") + (all ? " full" : ""),
+      title: future ? "Future dates are locked" : new Date(k + "T12:00:00").toDateString() });
+    if (future) cell.disabled = true;
+    else cell.onclick = () => { if (hv.filter !== "all") { toggleHabit(shown[0], k); } hv.date = k; drawHabits(); };
+    if (hv.filter !== "all" && done.length) cell.style.background = shown[0].color || HCOLORS[0], cell.style.color = "#fff";
+    cell.append(el("span", { cls: "hnum", text: dnum }));
+    if (hv.filter === "all") cell.append(el("span", { cls: "hdots" }, done.slice(0, 8).map(h => el("i", { style: "background:" + (h.color || HCOLORS[0]) }))));
+    grid.append(cell);
+  }
+  const nav = el("div", { cls: "hnav" },
+    el("button", { cls: "hbtn", text: "‹", title: "Previous month", onclick: () => { hv.month = new Date(y, mo - 1, 1); drawHabits(); } }),
+    el("b", { text: hv.month.toLocaleDateString("en-IN", { month: "long", year: "numeric" }) }),
+    el("button", { cls: "hbtn", text: "›", title: "Next month", onclick: () => { if (!isCurMonth) { hv.month = new Date(y, mo + 1, 1); drawHabits(); } } }),
+    isCurMonth ? null : el("button", { cls: "chip", text: "Today", onclick: () => { hv.date = tk; hv.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1); drawHabits(); } }));
+  if (isCurMonth) nav.children[2].disabled = true;
+  const filt = el("div", { cls: "hfilt" }, el("button", { cls: "chip" + (hv.filter === "all" ? " on" : ""), text: "All habits", onclick: () => { hv.filter = "all"; drawHabits(); } }),
+    S.habits.map(h => el("button", { cls: "chip" + (hv.filter === h.id ? " on" : ""), style: "border-color:" + (h.color || HCOLORS[0]), text: h.name, onclick: () => { hv.filter = h.id; drawHabits(); } })));
+  const left = el("div", { cls: "hleft" }, nav, filt, grid,
+    el("div", { cls: "hhint", text: hv.filter === "all" ? "Tap a day to tick habits for that day. Future days are locked." : "Tap a day to tick / untick \"" + shown[0].name + "\". Future days are locked." }));
+
+  // day checklist + manage
+  const dk = hv.date > tk ? tk : hv.date;
+  const dLabel = dk === tk ? "Today · " + new Date(dk + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })
+    : new Date(dk + "T12:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const monthDone = h => Object.keys(h.days).filter(k => h.days[k] && k.startsWith(y + "-" + pad(mo + 1))).length;
+  const elapsedDays = isCurMonth ? new Date().getDate() : (hv.month < new Date() ? daysIn : 0);
+  const list = el("div", { cls: "hlist" });
+  if (!S.habits.length) list.append(el("div", { cls: "empty", style: "font-size:17px", text: "No habits yet — add your first one below." }));
+  S.habits.forEach(h => {
+    const col = h.color || HCOLORS[0], on = !!h.days[dk], st = streak(h);
+    const name = el("input", { type: "text", value: h.name, cls: "hrename", title: "Rename" });
+    name.addEventListener("change", () => { h.name = name.value.trim() || h.name; save(); renderHabits(); });
+    const colr = el("input", { type: "color", value: col, title: "Colour" });
+    colr.addEventListener("change", () => { h.color = colr.value; save(); renderHabits(); });
+    list.append(el("div", { cls: "hrow" },
+      el("button", { cls: "hcheck" + (on ? " on" : ""), style: "border-color:" + col + (on ? ";background:" + col : ""), text: on ? "✓" : "", title: on ? "Mark not done" : "Mark done",
+        onclick: () => { toggleHabit(h, dk); } }),
+      el("div", { cls: "hinfo" }, name,
+        el("div", { cls: "hstat", text: (st ? "🔥 " + st + "-day streak · " : "") + "best " + bestStreak(h) + " · " + monthDone(h) + "/" + elapsedDays + " this month" })),
+      colr,
+      el("button", { cls: "hdel2", text: "🗑", title: "Delete habit", onclick: () => { if (confirm("Delete habit \"" + h.name + "\" and all its history?")) { S.habits = S.habits.filter(x => x !== h); save(); renderHabits(); } } })));
+  });
+  const nn = el("input", { type: "text", placeholder: "New habit — e.g. Meditate 10 min", cls: "hnew" });
+  const add = () => { const v = nn.value.trim(); if (!v) return; S.habits.push({ id: uid(), name: v, days: {}, color: HCOLORS[S.habits.length % HCOLORS.length] }); save(); renderHabits(); setTimeout(() => { const n = document.querySelector("#hvBody .hnew"); if (n) n.focus(); }); };
+  nn.addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+  const right = el("div", { cls: "hright" },
+    el("h3", { text: dLabel }),
+    list,
+    el("div", { cls: "hadd" }, nn, el("button", { cls: "go", text: "+ Add", onclick: add })));
+
+  body.append(el("div", { cls: "hhead" }, el("h2", { text: "📅 Habits" }), el("button", { cls: "hbtn", text: "✕ Close", onclick: closeHabits })),
+    el("div", { cls: "hwrap" }, left, right));
 }
 function renderSummary() {
   const f = dayStart(Date.now()), to = f + 864e5; let total = 0;
@@ -559,7 +683,8 @@ function openWeek() {
     el("div", { cls: "btns" }, el("button", { cls: "hbtn", text: "Close", onclick: () => m.remove() })));
 }
 $("#weekBtn").onclick = openWeek;
-$("#addHabit").onclick = () => { const n = prompt("New daily habit:"); if (n && n.trim()) { S.habits.push({ id: uid(), name: n.trim(), days: {} }); save(); renderHabits(); } };
+$("#addHabit").onclick = () => openHabits();
+$("#habitsBtn").onclick = () => openHabits();
 
 /* menu */
 $("#menuBtn").onclick = e => {
