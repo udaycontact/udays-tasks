@@ -191,6 +191,45 @@ body.locked .gate{display:grid;place-items:center;position:fixed;inset:0;z-index
 .hdel2{border:none;background:none;opacity:.45;font-size:15px}.hdel2:hover{opacity:1}
 .hadd{display:flex;gap:8px;margin-top:12px}.hnew{flex:1;font-size:14px;padding:7px 9px;border:1px solid #0003;border-radius:6px}
 @media (max-width:760px){.hwrap{grid-template-columns:1fr}.modal.hmodal{padding:12px}.hlist{max-height:none}.hcell{font-size:13px;border-radius:6px}}
+.modal.rmodal{width:min(1080px,96vw);padding:16px 20px;background:#f7f4ea}
+.rfilt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.rfilt .chip{font-size:13px;padding:4px 12px}.rfilt .chip.on{background:#1f2a44;color:#fff;border-color:#1f2a44}
+.rrange{font-size:12px;color:var(--muted);margin-left:6px}
+.rtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.rtile{background:var(--paper);border-radius:10px;padding:12px 14px;border:1px solid #0000000d}
+.rtv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rtl{font-size:12px;color:var(--muted);margin-top:2px}
+.rgrid2{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-bottom:12px}
+.rcard{background:var(--paper);border-radius:10px;padding:12px 14px;border:1px solid #0000000d;min-width:0}
+.rch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rch h3{margin:0;font-family:var(--title);font-size:15px}
+.rsvg{width:100%;height:auto;display:block;overflow:visible}
+.rdonut{display:flex;flex-direction:column;align-items:center;gap:10px}.rdonut .rsvg{max-width:210px}
+.rseg{cursor:pointer}.rseg:hover{opacity:.85}
+.rdtot{font-size:22px;font-weight:700;fill:var(--ink)}.rdsub{font-size:11px;fill:var(--muted)}
+.rleg{width:100%;display:flex;flex-direction:column;gap:4px}
+.rlegrow{display:grid;grid-template-columns:14px 1fr auto 40px;gap:8px;align-items:center;font-size:13px}
+.rlegrow.zero{opacity:.45}.rlegrow b{font-variant-numeric:tabular-nums}.rpct{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.rsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;flex:none}
+.rlegline{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink);margin-bottom:4px}
+.rgrid{stroke:#0000000f;stroke-width:1}.rbase{stroke:#00000026;stroke-width:1}
+.rax{font-size:11px;fill:var(--muted)}
+.rcross{stroke:#1f2a4466;stroke-width:1;stroke-dasharray:3 3}
+.rbar{fill:#44506d}
+.rseg2{display:flex;border:1px solid #0002;border-radius:7px;overflow:hidden}
+.rseg2 button{border:none;background:#fff;font-size:12px;padding:4px 10px}.rseg2 button.on{background:#1f2a44;color:#fff}
+.rtasks{display:flex;flex-direction:column;gap:9px}
+.rtask{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.rtname{display:flex;align-items:center;min-width:0}.rtname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtbar{height:10px;background:#0000000a;border-radius:4px;overflow:hidden}.rtbar div{height:100%;border-radius:0 4px 4px 0}
+.rtask b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.rempty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
+.rtip{position:fixed;z-index:200;background:#1f2a44;color:#fff;font-size:12px;line-height:1.5;padding:7px 10px;border-radius:7px;pointer-events:none;box-shadow:0 4px 14px #0003;display:none;max-width:260px}
+.rtip .rsw{border:1px solid #fff6}
+.rtwrap{overflow:auto;max-height:55vh}.rtable{border-collapse:collapse;font-size:12.5px;width:100%}
+.rtable th,.rtable td{padding:5px 8px;border-bottom:1px solid #0000000d;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtable th:first-child,.rtable td:first-child{text-align:left}
+@media (max-width:760px){.rtiles{grid-template-columns:repeat(2,1fr)}.rgrid2{grid-template-columns:1fr}.modal.rmodal{padding:12px}.rtv{font-size:20px}}
 @keyframes flash{50%{background:#ffd6d6}}
 .task.overdue{animation:flash 1.2s infinite}
 </style>
@@ -210,11 +249,12 @@ body.locked .gate{display:grid;place-items:center;position:fixed;inset:0;z-index
     <h1>Uday's Tasks</h1>
     <span class="date" id="date"></span>
     <span class="spacer"></span>
-    <span class="today-total" id="todayTotal">⏱ Today 0m</span>
+    <span class="today-total" id="todayTotal" style="cursor:pointer" title="Open today's report">⏱ Today 0m</span>
     <button class="hbtn" id="modeBtn" title="Running timer shows time left to end time, or time spent"></button>
     <button class="hbtn primary" id="focusBtn" title="Full-screen timer view">⛶ Focus</button>
     <button class="hbtn primary" id="floatBtn" title="Open a small always-on-top window">🪟 Float</button>
     <button class="hbtn" id="habitsBtn" title="Habit calendar">📅 Habits</button>
+    <button class="hbtn" id="reportsBtn" title="Time reports">📊 Reports</button>
     <button class="hbtn" id="menuBtn">☰ More</button>
   </header>
   <div class="save-status" id="syncLine"></div>
@@ -225,11 +265,6 @@ body.locked .gate{display:grid;place-items:center;position:fixed;inset:0;z-index
     <div class="holes"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="addRow" class="row add"></div>
     <div id="list"></div>
-    <div class="row section-label">Habits <button class="chip" id="addHabit" style="margin-left:8px">📅 Open habit calendar</button></div>
-    <div class="dayhead" id="dayhead"></div>
-    <div id="habits"></div>
-    <div class="row section-label">Time today <button class="chip" id="weekBtn" style="margin-left:8px">this week →</button></div>
-    <div class="row summary" id="summary"></div>
   </div>
   <div class="hint">Enter = add · Ctrl+Enter = add &amp; start timer · double-click a task to edit · everything saves automatically</div>
 </div>
@@ -441,19 +476,6 @@ function streak(h) {
   return n;
 }
 function renderHabits() {
-  const days = last7(), tk = dayKey(Date.now());
-  $("#dayhead").innerHTML = ""; days.forEach(d => $("#dayhead").append(el("span", { text: d.toLocaleDateString("en-IN", { weekday: "narrow" }) + d.getDate() })));
-  $("#dayhead").style.display = S.habits.length ? "flex" : "none";
-  const box = $("#habits"); box.innerHTML = "";
-  if (!S.habits.length) box.append(el("div", { cls: "row" }, el("span", { cls: "empty", text: "No habits yet — open the habit calendar to add one." })));
-  S.habits.forEach(h => {
-    const s = streak(h), col = h.color || "#7a5bd1";
-    box.append(el("div", { cls: "row habit", style: "cursor:pointer", title: "Open habit calendar", onclick: () => openHabits(tk) },
-      el("span", { cls: "hname", text: h.name, title: h.name }),
-      el("span", { cls: "days" }, days.map(d => { const k = dayKey(d);
-        return el("span", { cls: "hd" + (h.days[k] ? " on" : "") + (k === tk ? " today" : ""), style: "border-color:" + col + ";color:" + col + (h.days[k] ? ";background:" + col + ";color:#fff" : ""), text: h.days[k] ? "✓" : "" }); })),
-      el("span", { cls: "streak", style: "color:" + col, text: s ? "🔥 " + s + " day" + (s > 1 ? "s" : "") : "" })));
-  });
   if (hv.open) drawHabits();
 }
 
@@ -551,12 +573,200 @@ function drawHabits() {
 }
 function renderSummary() {
   const f = dayStart(Date.now()), to = f + 864e5; let total = 0;
-  const box = $("#summary"); box.innerHTML = "";
-  S.categories.forEach(c => {
-    const ms = S.tasks.filter(t => t.cat === c.id).reduce((x, t) => x + overlap(t, f, to), 0); total += ms;
-    box.append(el("span", {}, el("span", { cls: "sw", style: "background:" + c.color }), c.name + " ", el("b", { text: fmtHM(ms) })));
-  });
+  S.tasks.forEach(t => { total += overlap(t, f, to); });
   $("#todayTotal").textContent = "⏱ Today " + fmtHM(total);
+  if (rv.open) drawReports();
+}
+
+
+/* ================= reports ================= */
+const rv = { open: false, range: "7d", lineUser: null, table: false };
+const lineMode = () => rv.lineUser || (rv.range === "30d" || rv.range === "month" ? "total" : "cat");
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, ...kids) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); kids.flat().forEach(k => k != null && e.append(k)); return e; }
+const hrs = ms => ms / 3600e3;
+function fmtH(ms) { const m = Math.round(ms / 60000); return m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + pad(m % 60) + "m" : ""); }
+function axisTicks(maxH, want) {            // nice steps in hours: 15m, 30m, 1h, 2h…
+  const steps = [0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 50, 100];
+  const step = steps.find(x => x * want >= maxH) || 100; const n = Math.max(1, Math.ceil(maxH / step));
+  return { max: step * n, ticks: Array.from({ length: n + 1 }, (_, i) => i * step) };
+}
+const tickLabel = h => h === 0 ? "0" : h < 1 ? Math.round(h * 60) + "m" : (Math.round(h * 100) / 100) + "h";
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+function rangeInfo(r) {
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const end = new Date(t0); end.setDate(end.getDate() + 1);
+  const start = new Date(t0);
+  if (r === "7d") start.setDate(start.getDate() - 6);
+  else if (r === "30d") start.setDate(start.getDate() - 29);
+  else if (r === "month") start.setDate(1);
+  const label = { today: "Today", "7d": "Last 7 days", "30d": "Last 30 days", month: new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" }) }[r];
+  return { from: start.getTime(), to: end.getTime(), label };
+}
+function buildReport() {
+  const R = rangeInfo(rv.range), buckets = [];
+  if (rv.range === "today") for (let h = 0; h < 24; h++) buckets.push({ from: R.from + h * 3600e3, to: R.from + (h + 1) * 3600e3, label: pad(h) + ":00", short: String(h) });
+  else { const d = new Date(R.from); while (d.getTime() < R.to) { const f = d.getTime(); d.setDate(d.getDate() + 1);
+    buckets.push({ from: f, to: d.getTime(), label: new Date(f).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }), short: String(new Date(f).getDate()) }); } }
+  const cats = S.categories.map(c => ({ c, total: 0, series: buckets.map(() => 0) }));
+  const hod = Array(24).fill(0), tasks = [];
+  S.tasks.forEach(t => {
+    const ci = cats.findIndex(x => x.c.id === t.cat), C = cats[ci >= 0 ? ci : 0];
+    let tt = 0;
+    sessionsOf(t).forEach(s => {
+      const a = Math.max(s.s, R.from), b = Math.min(s.e, R.to); if (b <= a) return;
+      tt += b - a;
+      buckets.forEach((B, i) => { const o = Math.min(b, B.to) - Math.max(a, B.from); if (o > 0) C.series[i] += o; });
+      let x = a; while (x < b) { const d = new Date(x); const nextH = new Date(d); nextH.setMinutes(60, 0, 0); const y = Math.min(b, nextH.getTime()); hod[d.getHours()] += y - x; x = y; }
+    });
+    C.total += tt; if (tt > 0) tasks.push({ t, ms: tt, c: C.c });
+  });
+  tasks.sort((a, b) => b.ms - a.ms);
+  const total = cats.reduce((x, c) => x + c.total, 0);
+  const totals = buckets.map((_, i) => cats.reduce((x, c) => x + c.series[i], 0));
+  const done = S.tasks.filter(t => t.done && t.doneAt >= R.from && t.doneAt < R.to).length;
+  const activeDays = rv.range === "today" ? 1 : totals.filter(v => v > 0).length;
+  let busiest = -1; totals.forEach((v, i) => { if (v > 0 && (busiest < 0 || v > totals[busiest])) busiest = i; });
+  return { R, buckets, cats, hod, tasks, total, totals, done, activeDays, busiest };
+}
+
+let tipEl = null;
+function tip(e, html) {
+  if (!tipEl) { tipEl = el("div", { cls: "rtip" }); document.body.append(tipEl); }
+  if (!html) { tipEl.style.display = "none"; return; }
+  tipEl.innerHTML = html; tipEl.style.display = "block";
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sw = col => '<i class="rsw" style="background:' + col + '"></i>';
+
+function donut(D) {
+  const box = el("div", { cls: "rdonut" });
+  const svg = sv("svg", { viewBox: "0 0 200 200", class: "rsvg", role: "img", "aria-label": "Time by category" });
+  const cx = 100, cy = 100, Ro = 92, Ri = 60; let a = -Math.PI / 2;
+  const live = D.cats.filter(c => c.total > 0);
+  const arc = (a0, a1) => { if (a1 - a0 > 2 * Math.PI - 1e-4) a1 = a0 + 2 * Math.PI - 1e-4;
+    const L = a1 - a0 > Math.PI ? 1 : 0, P = (r, t) => (cx + r * Math.cos(t)).toFixed(2) + " " + (cy + r * Math.sin(t)).toFixed(2);
+    return "M" + P(Ro, a0) + "A" + Ro + " " + Ro + " 0 " + L + " 1 " + P(Ro, a1) + "L" + P(Ri, a1) + "A" + Ri + " " + Ri + " 0 " + L + " 0 " + P(Ri, a0) + "Z"; };
+  if (!live.length) svg.append(sv("circle", { cx, cy, r: (Ro + Ri) / 2, fill: "none", stroke: "#e7e2d6", "stroke-width": Ro - Ri }));
+  live.forEach(c => {
+    const a1 = a + 2 * Math.PI * c.total / D.total;
+    const p = sv("path", { d: arc(a, a1), fill: c.c.color, stroke: "#fdfbf3", "stroke-width": live.length > 1 ? 2 : 0, class: "rseg" });
+    p.addEventListener("mousemove", e => tip(e, sw(c.c.color) + "<b>" + esc(c.c.name) + "</b><br>" + fmtH(c.total) + " · " + Math.round(100 * c.total / D.total) + "%"));
+    p.addEventListener("mouseleave", () => tip());
+    svg.append(p); a = a1;
+  });
+  svg.append(sv("text", { x: cx, y: cy - 4, "text-anchor": "middle", class: "rdtot" }, fmtH(D.total)),
+    sv("text", { x: cx, y: cy + 18, "text-anchor": "middle", class: "rdsub" }, "total"));
+  const leg = el("div", { cls: "rleg" }, D.cats.map(c => el("div", { cls: "rlegrow" + (c.total ? "" : " zero") },
+    el("i", { cls: "rsw", style: "background:" + c.c.color }), el("span", { cls: "rln", text: c.c.name }),
+    el("b", { text: fmtH(c.total) }), el("span", { cls: "rpct", text: D.total ? Math.round(100 * c.total / D.total) + "%" : "—" }))));
+  box.append(svg, leg); return box;
+}
+
+function lineChart(D) {
+  const W = 640, H = 250, ml = 44, mr = 14, mt = 12, mb = 30, pw = W - ml - mr, ph = H - mt - mb, n = D.buckets.length;
+  const series = lineMode() === "total" ? [{ name: "Total", color: "#1f2a44", vals: D.totals }] : D.cats.filter(c => c.total > 0).map(c => ({ name: c.c.name, color: c.c.color, vals: c.series }));
+  const AX = axisTicks(Math.max(0.25, hrs(Math.max(0, ...series.flatMap(s => s.vals)))), 4), maxV = AX.max;
+  const X = i => ml + (n === 1 ? pw / 2 : pw * i / (n - 1)), Y = v => mt + ph - ph * hrs(v) / maxV;
+  const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "rsvg", role: "img", "aria-label": "Time logged over the period" });
+  AX.ticks.forEach((v, g) => { const y = mt + ph - ph * v / maxV;
+    svg.append(sv("line", { x1: ml, x2: W - mr, y1: y, y2: y, class: g ? "rgrid" : "rbase" }),
+      sv("text", { x: ml - 6, y: y + 4, "text-anchor": "end", class: "rax" }, tickLabel(v))); });
+  const every = Math.ceil(n / (rv.range === "today" ? 8 : 10));
+  D.buckets.forEach((b, i) => { if (i % every === 0 || i === n - 1) svg.append(sv("text", { x: X(i), y: H - 9, "text-anchor": "middle", class: "rax" }, rv.range === "today" ? b.short : b.short)); });
+  series.forEach(s => {
+    const d = s.vals.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("");
+    svg.append(sv("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    if (n <= 31) s.vals.forEach((v, i) => { if (v > 0) svg.append(sv("circle", { cx: X(i), cy: Y(v), r: 2.6, fill: s.color, stroke: "#fdfbf3", "stroke-width": 1.5 })); });
+  });
+  const cross = sv("line", { y1: mt, y2: mt + ph, class: "rcross", style: "display:none" }); svg.append(cross);
+  const hit = sv("rect", { x: ml - 8, y: mt, width: pw + 16, height: ph, fill: "transparent" });
+  hit.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round(n === 1 ? 0 : (x - ml) / pw * (n - 1))));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.style.display = "";
+    tip(e, "<b>" + esc(D.buckets[i].label) + "</b><br>" + series.map(s => sw(s.color) + esc(s.name) + ": " + fmtH(s.vals[i])).join("<br>") + (series.length > 1 ? "<br><b>Total " + fmtH(D.totals[i]) + "</b>" : ""));
+  });
+  hit.addEventListener("mouseleave", () => { cross.style.display = "none"; tip(); });
+  svg.append(hit);
+  const legend = lineMode() === "total" || series.length < 2 ? null : el("div", { cls: "rlegline" }, series.map(s => el("span", {}, el("i", { cls: "rsw", style: "background:" + s.color }), s.name)));
+  return el("div", {}, legend, svg);
+}
+
+function hourBars(D) {
+  const W = 640, H = 190, ml = 44, mr = 8, mt = 10, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+  const AX = axisTicks(Math.max(0.25, hrs(Math.max(...D.hod))), 2), maxV = AX.max, bw = pw / 24, gap = 2;
+  const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "rsvg", role: "img", "aria-label": "Time by hour of day" });
+  AX.ticks.forEach((v, g) => { const y = mt + ph - ph * v / maxV;
+    svg.append(sv("line", { x1: ml, x2: W - mr, y1: y, y2: y, class: g ? "rgrid" : "rbase" }), sv("text", { x: ml - 6, y: y + 4, "text-anchor": "end", class: "rax" }, tickLabel(v))); });
+  D.hod.forEach((v, h) => {
+    const x = ml + h * bw + gap / 2, w = bw - gap, bh = ph * hrs(v) / maxV, y = mt + ph - bh, r = Math.min(4, w / 2, bh);
+    if (v > 0) { const p = sv("path", { class: "rbar", d: "M" + x + " " + (mt + ph) + "V" + (y + r) + "Q" + x + " " + y + " " + (x + r) + " " + y + "H" + (x + w - r) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + r) + "V" + (mt + ph) + "Z" }); svg.append(p); }
+    const hit = sv("rect", { x: ml + h * bw, y: mt, width: bw, height: ph, fill: "transparent" });
+    hit.addEventListener("mousemove", e => tip(e, "<b>" + pad(h) + ":00–" + pad((h + 1) % 24) + ":00</b><br>" + fmtH(v)));
+    hit.addEventListener("mouseleave", () => tip()); svg.append(hit);
+    if (h % 3 === 0) svg.append(sv("text", { x: ml + h * bw + bw / 2, y: H - 8, "text-anchor": "middle", class: "rax" }, h === 0 ? "12a" : h < 12 ? h + "a" : h === 12 ? "12p" : (h - 12) + "p"));
+  });
+  return svg;
+}
+
+function topTasks(D) {
+  const top = D.tasks.slice(0, 8), max = top.length ? top[0].ms : 1;
+  if (!top.length) return el("div", { cls: "rempty", text: "No tasks timed in this period." });
+  return el("div", { cls: "rtasks" }, top.map(x => el("div", { cls: "rtask", title: x.t.text },
+    el("div", { cls: "rtname" }, el("i", { cls: "rsw", style: "background:" + x.c.color }), el("span", { text: x.t.text + (x.t.done ? " ✓" : "") })),
+    el("div", { cls: "rtbar" }, el("div", { style: "width:" + Math.max(2, 100 * x.ms / max) + "%;background:" + x.c.color })),
+    el("b", { text: fmtH(x.ms) }))));
+}
+
+function reportTables(D) {
+  const t1 = el("table", { cls: "rtable" }, el("tr", {}, el("th", { text: rv.range === "today" ? "Hour" : "Day" }), D.cats.map(c => el("th", { text: c.c.name })), el("th", { text: "Total" })),
+    D.buckets.map((b, i) => D.totals[i] ? el("tr", {}, el("td", { text: b.label }), D.cats.map(c => el("td", { text: c.series[i] ? fmtH(c.series[i]) : "·" })), el("td", {}, el("b", { text: fmtH(D.totals[i]) }))) : null),
+    el("tr", {}, el("td", {}, el("b", { text: "Total" })), D.cats.map(c => el("td", {}, el("b", { text: fmtH(c.total) }))), el("td", {}, el("b", { text: fmtH(D.total) }))));
+  return el("div", { cls: "rtwrap" }, t1);
+}
+
+function openReports(range) {
+  if (range) rv.range = range;
+  rv.open = true;
+  const m = modal("reportsModal", "rmodal", el("div", { id: "rvBody" }));
+  m.addEventListener("mousedown", e => { if (e.target === m) { rv.open = false; tip(); } });
+  drawReports();
+}
+function closeReports() { rv.open = false; tip(); const m = document.getElementById("reportsModal"); if (m) m.remove(); }
+function drawReports() {
+  const body = document.getElementById("rvBody"); if (!body) { rv.open = false; return; }
+  const D = buildReport(); body.innerHTML = "";
+  const chip = (k, t) => el("button", { cls: "chip" + (rv.range === k ? " on" : ""), text: t, onclick: () => { rv.range = k; rv.lineUser = null; drawReports(); } });
+  const tile = (v, l) => el("div", { cls: "rtile" }, el("div", { cls: "rtv", text: v }), el("div", { cls: "rtl", text: l }));
+  const card = (title, extra, ...kids) => el("div", { cls: "rcard" }, el("div", { cls: "rch" }, el("h3", { text: title }), extra || null), ...kids);
+  const lineToggle = el("div", { cls: "rseg2" },
+    el("button", { cls: lineMode() === "cat" ? "on" : "", text: "By category", onclick: () => { rv.lineUser = "cat"; drawReports(); } }),
+    el("button", { cls: lineMode() === "total" ? "on" : "", text: "Total", onclick: () => { rv.lineUser = "total"; drawReports(); } }));
+  const isToday = rv.range === "today";
+  body.append(
+    el("div", { cls: "hhead" }, el("h2", { text: "📊 Reports" }),
+      el("div", { style: "display:flex;gap:8px" }, el("button", { cls: "hbtn", text: rv.table ? "📈 Charts" : "📋 Table", onclick: () => { rv.table = !rv.table; drawReports(); } }),
+        el("button", { cls: "hbtn", text: "✕ Close", onclick: closeReports }))),
+    el("div", { cls: "rfilt" }, chip("today", "Today"), chip("7d", "7 days"), chip("30d", "30 days"), chip("month", "This month"),
+      el("span", { cls: "rrange", text: new Date(D.R.from).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + (isToday ? "" : " – " + new Date(D.R.to - 1).toLocaleDateString("en-IN", { day: "numeric", month: "short" })) })),
+    el("div", { cls: "rtiles" },
+      tile(fmtH(D.total), "Time logged"),
+      tile(isToday ? (D.tasks.length + "") : fmtH(D.activeDays ? D.total / D.activeDays : 0), isToday ? "Tasks worked on" : "Avg per active day"),
+      tile(String(D.done), "Tasks completed"),
+      tile(D.busiest >= 0 ? (isToday ? D.buckets[D.busiest].label : D.buckets[D.busiest].label.split(",")[0]) : "—", isToday ? "Busiest hour" : "Busiest day")));
+  if (rv.table) { body.append(card("Time by category", null, donut(D).lastChild), card(isToday ? "By hour" : "By day", null, reportTables(D))); return; }
+  if (!D.total) { body.append(el("div", { cls: "rcard rempty", text: "No time logged in this period yet. Start a timer on any task and it will show up here." })); return; }
+  body.append(
+    el("div", { cls: "rgrid2" },
+      card("Time by category", null, donut(D)),
+      card(isToday ? "Through the day" : "Time per day", lineToggle, lineChart(D))),
+    el("div", { cls: "rgrid2" },
+      card("Top tasks", null, topTasks(D)),
+      card("When you work (hour of day)", null, hourBars(D))));
 }
 
 /* ================= ticking ================= */
@@ -682,8 +892,8 @@ function openWeek() {
     el("div", { style: "margin-top:10px;font-size:13px", text: "Tasks completed: " + doneCount }),
     el("div", { cls: "btns" }, el("button", { cls: "hbtn", text: "Close", onclick: () => m.remove() })));
 }
-$("#weekBtn").onclick = openWeek;
-$("#addHabit").onclick = () => openHabits();
+$("#reportsBtn").onclick = () => openReports();
+$("#todayTotal").onclick = () => openReports("today");
 $("#habitsBtn").onclick = () => openHabits();
 
 /* menu */
@@ -693,7 +903,7 @@ $("#menuBtn").onclick = e => {
     el("button", { text: "📁 " + (dirH ? "Change save folder" : "Choose save folder"), onclick: pickFolder }),
     el("button", { text: "💾 Back up now", onclick: () => backup(true) }),
     el("button", { text: "🏷️ Edit categories", onclick: openCategories }),
-    el("button", { text: "📊 This week's time", onclick: openWeek }),
+    el("button", { text: "📊 Reports", onclick: () => openReports() }),
     el("button", { text: "⬇️ Export data (.json)", onclick: exportJSON }),
     el("button", { text: "⬆️ Restore from a backup file", onclick: () => $("#importFile").click() }),
     location.protocol === "file:" ? null : el("button", { text: "☁️ Sync setup", onclick: () => window.openSyncSetup && window.openSyncSetup() }));
